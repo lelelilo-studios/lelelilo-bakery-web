@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
-  @font-face { font-family: Loaf; src: url(title.ttf?v=34677ca); font-display: block; }
+  @font-face { font-family: Loaf; src: url(title.ttf?v=5c1f08a); font-display: block; }
   :root { --paper: #efe6d3; --ink: #3a2a20; --faint: #7d6a5a; --red: #a63d2a; --gold: #e2a64a; }
   html, body { margin: 0; height: 100%; background: #2b211a; color: var(--ink); overflow: hidden; overscroll-behavior: none; }
   body { font: 500 16px ui-rounded, 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -71,10 +71,10 @@
   <div class="browsers"><a href="." id="again">Try again</a></div>
   <div class="err" id="errtext"></div>
 </div>
-<script type="module" src="mobile.js?v=34677ca"></script>
+<script type="module" src="mobile.js?v=5c1f08a"></script>
 <script type="module">
-  import * as audio from './audio.js?v=34677ca';
-  const BUILD = '34677ca';
+  import * as audio from './audio.js?v=5c1f08a';
+  const BUILD = '5c1f08a';
   window.__lelelilo_build = BUILD;
   const $ = id => document.getElementById(id);
   const show = id => { for (const s of ['loading', 'unsupported', 'failed']) $(s).classList.toggle('hidden', s !== id); };
@@ -97,7 +97,7 @@
     try { return await navigator.gpu.requestAdapter() ? null : 'WebGPU is there, but no graphics it can use.'; }
     catch (e) { return 'WebGPU could not start: ' + e.message; }
   }
-  const SIZES = { 'pkg/bakery_bg.wasm': 992383, 'first.pak': 8326876, 'sounds.pak': 2161810 };
+  const SIZES = { 'pkg/bakery_bg.wasm': 1037747, 'first.pak': 7407492, 'sounds.pak': 2283372 };
   const got = {};
   const progress = () => {
     let have = 0, all = 0;
@@ -156,7 +156,7 @@
       $('lelelilo').focus();
       await sounds;
       if (asked.has('capture')) return;
-      for (const name of ['music.pak', 'glasshouse.pak', 'grand.pak', 'market.pak', 'winter.pak']) {
+      for (const name of ['evening.pak', 'music.pak', 'glasshouse.pak', 'grand.pak', 'market.pak', 'winter.pak']) {
         const pack = await load(name, false);
         if (name.startsWith('music')) audio.addPack(pack.buffer); else game.give(pack);
       }
