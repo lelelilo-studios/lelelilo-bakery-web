@@ -1,3 +1,167 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Lelelilo Bakery</title>
-<style>html,body{height:100%;margin:0}body{display:grid;place-content:center;gap:12px;text-align:center;background:#14110e;color:#efe6d6;font:18px system-ui,sans-serif}p{margin:0;opacity:.7}</style></head>
-<body><h1>Lelelilo Bakery</h1><p>It starts with one oven.</p><p>Still being sewn. Coming soon.</p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#2b211a">
+<meta name="description" content="Lelelilo Bakery: It starts with one oven.">
+<meta name="author" content="lelelilo.com">
+<title>Lelelilo Bakery</title>
+<meta name="game-orientation" content="portrait">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bakery">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: Loaf; src: url(title.ttf?v=34677ca); font-display: block; }
+  :root { --paper: #efe6d3; --ink: #3a2a20; --faint: #7d6a5a; --red: #a63d2a; --gold: #e2a64a; }
+  html, body { margin: 0; height: 100%; background: #2b211a; color: var(--ink); overflow: hidden; overscroll-behavior: none; }
+  body { font: 500 16px ui-rounded, 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  canvas#lelelilo { position: fixed; top: 0; bottom: 0; left: 0; right: 0; margin: auto; width: min(100vw, 64dvh); height: 100dvh; display: block; touch-action: none; outline: none; }
+  @media (max-aspect-ratio: 7/10) { canvas#lelelilo { width: 100vw; } }
+  #free { position: fixed; visibility: hidden; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; box-sizing: border-box;
+    padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    background: radial-gradient(120% 80% at 50% 38%, #f6eedd, #e6d9c0); text-align: center; transition: opacity .7s ease; z-index: 2; }
+  .screen.gone { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .7s ease, visibility 0s .7s; }
+  .screen.hidden { display: none; }
+  .title { width: min(190px, 46vw); height: auto; }
+  h1 { margin: 0; font: 600 clamp(25px, 7.4vw, 34px)/1.15 Loaf, Georgia, serif; }
+  p { margin: 0; max-width: 32em; line-height: 1.5; color: var(--faint); user-select: text; -webkit-user-select: text; }
+  .bar { width: min(220px, 58vw); height: 14px; background: #d9c9ab; border-radius: 9px; overflow: hidden; box-shadow: inset 0 1px 3px #6b4a2a55; }
+  .bar i { display: block; height: 100%; width: 100%; transform: translateX(-100%); border-radius: 9px; background: linear-gradient(#e9b566, #b9732c 70%, #97551c); transition: transform .3s ease; }
+  .browsers { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 30em; }
+  .browsers a, .browsers span { color: var(--ink); text-decoration: none; padding: 13px 18px; border-radius: 14px; border: 1.5px solid var(--ink); font-weight: 700; }
+  .err { font: 500 13px ui-monospace, monospace; color: var(--red); white-space: pre-wrap; max-width: min(90vw, 900px); max-height: 40vh; overflow: auto; text-align: left; padding: 12px 14px; border: 1.5px dashed var(--red); user-select: text; -webkit-user-select: text; }
+  #fullscreen-note { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3; padding: 14px 18px;
+    border-radius: 999px; background: #2b211ae0; color: #f6eedd; font-size: 14px; white-space: nowrap; }
+  .studio { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 16px;
+    font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--faint); text-decoration: none; }
+  .studio span { color: var(--red); }
+  #turn { display: none; z-index: 4; color: #f6eedd; background: #2b211a; }
+  #turn i { width: 46px; height: 82px; border: 4px solid #f6eedd; border-radius: 11px; animation: turn 2.6s ease-in-out infinite; }
+  @keyframes turn { 0%, 20% { transform: rotate(-90deg); } 55%, 100% { transform: none; } }
+  @media (orientation: landscape) and (max-height: 500px) { #turn { display: flex; } }
+  @media (prefers-reduced-motion: reduce) { .screen, .screen.gone, .bar i { transition: none; } #turn i { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="lelelilo" tabindex="0" aria-label="Lelelilo Bakery"></canvas>
+<div id="free"></div>
+<div class="screen" id="loading" role="status" aria-live="polite">
+  <img class="title" src="favicon.svg" alt="">
+  <h1>Lelelilo Bakery</h1>
+  <div class="bar" aria-label="Loading"><i id="bar"></i></div>
+  <a class="studio" href="https://lelelilo.com/?ref=lelelilo-bakery" target="_blank" rel="noopener">lelelilo<span>.com</span></a>
+</div>
+<div class="screen" id="turn" aria-label="Turn the phone upright"><i></i></div>
+<div class="screen hidden" id="unsupported">
+  <h1>This browser can't open the bakery</h1>
+  <p>It needs <b>WebGPU</b>. These have it:</p>
+  <div class="browsers"><span>Chrome 121+ on Android</span><span>Safari 26+ on iPhone</span></div>
+  <p id="why" style="font-size:13px"></p>
+  <a class="studio" href="https://lelelilo.com/?ref=lelelilo-bakery" target="_blank" rel="noopener">lelelilo<span>.com</span></a>
+</div>
+<div class="screen hidden" id="failed">
+  <h1>The oven went out</h1>
+  <p>Something went wrong. Starting again usually helps; your bakery is kept.</p>
+  <div class="browsers"><a href="." id="again">Try again</a></div>
+  <div class="err" id="errtext"></div>
+</div>
+<script type="module" src="mobile.js?v=34677ca"></script>
+<script type="module">
+  import * as audio from './audio.js?v=34677ca';
+  const BUILD = '34677ca';
+  window.__lelelilo_build = BUILD;
+  const $ = id => document.getElementById(id);
+  const show = id => { for (const s of ['loading', 'unsupported', 'failed']) $(s).classList.toggle('hidden', s !== id); };
+  const fail = e => { console.error(e); $('errtext').textContent = String(e && e.message || e); show('failed'); };
+  const asked = new URLSearchParams(location.search);
+  $('again').addEventListener('click', e => { e.preventDefault(); location.reload(); });
+  const KEY = 'lelelilo-bakery', SEEN = 'lelelilo-bakery-seen';
+  const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const write = (k, v) => { try { localStorage.setItem(k, v); } catch {  } };
+  const visitor = asked.has('demo') || asked.has('capture');
+  window.bakery = {
+    sound: list => audio.send(list),
+    buzz: ms => { try { navigator.vibrate?.(ms); } catch {  } },
+    keep: text => { if (!visitor) { write(KEY, text); write(SEEN, Date.now()); } },
+    kept: () => read(KEY) ?? undefined,
+    away: () => Math.max(0, (Date.now() - (+read(SEEN) || Date.now())) / 1000),
+  };
+  async function hasWebGPU() {
+    if (!navigator.gpu) return 'This browser has no WebGPU.';
+    try { return await navigator.gpu.requestAdapter() ? null : 'WebGPU is there, but no graphics it can use.'; }
+    catch (e) { return 'WebGPU could not start: ' + e.message; }
+  }
+  const SIZES = { 'pkg/bakery_bg.wasm': 992383, 'first.pak': 8326876, 'sounds.pak': 2161810 };
+  const got = {};
+  const progress = () => {
+    let have = 0, all = 0;
+    for (const k in SIZES) { have += Math.min(got[k] || 0, SIZES[k]); all += SIZES[k]; }
+    $('bar').style.transform = `translateX(${Math.min(0.96, have / all) * 100 - 100}%)`;
+  };
+  async function load(url, count = true) {
+    const res = await fetch(`${url}?v=${BUILD}`);
+    if (!res.ok) throw new Error(`Could not fetch the game (${res.status})`);
+    const reader = res.body.getReader(), parts = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      parts.push(value); size += value.length;
+      if (count) { got[url] = size; progress(); }
+    }
+    const all = new Uint8Array(size);
+    let at = 0;
+    for (const p of parts) { all.set(p, at); at += p.length; }
+    return all;
+  }
+  (async () => {
+    const why = await hasWebGPU();
+    if (why) { $('why').textContent = why; show('unsupported'); return; }
+    try {
+      addEventListener('lelelilo-error', e => fail(e.detail));
+      const ready = new Promise(r => addEventListener('lelelilo-ready', r, { once: true }));
+      audio.configure({ worklet: `audio-worklet.js?v=${BUILD}`, module: `sound.wasm?v=${BUILD}` });
+      for (const type of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(type, audio.unlock, { passive: true, capture: true });
+      const sounds = load('sounds.pak').then(b => audio.addPack(b.buffer)).catch(e => console.warn('no sound:', e));
+      const [game, wasm, first] = await Promise.all([import(`./pkg/bakery.js?v=${BUILD}`), load('pkg/bakery_bg.wasm'), load('first.pak')]);
+      await game.default({ module_or_path: new Response(wasm, { headers: { 'Content-Type': 'application/wasm' } }) });
+      if (!game.give(first)) throw new Error('The download was cut short');
+      game.begin();
+      const inset = () => { const s = getComputedStyle($('free')); game.insets(parseFloat(s.paddingTop) || 0, parseFloat(s.paddingBottom) || 0); };
+      const side = matchMedia('(orientation: landscape) and (max-height: 500px)');
+      let left = 0, was = true;
+      const seen = () => {
+        const is = document.visibilityState === 'visible' && !side.matches;
+        if (is === was) return;
+        was = is;
+        if (!is) left = Date.now();
+        is ? audio.resume() : audio.suspend();
+        game.shown(is, is && left ? (Date.now() - left) / 1000 : 0);
+      };
+      document.addEventListener('visibilitychange', seen);
+      side.addEventListener('change', seen);
+      addEventListener('pagehide', () => { was = false; left = Date.now(); game.shown(false, 0); });
+      addEventListener('pageshow', seen);
+      addEventListener('resize', inset);
+      await ready;
+      inset();
+      seen();
+      $('bar').style.transform = 'none';
+      setTimeout(() => $('loading').classList.add('gone'), 150);
+      $('lelelilo').focus();
+      await sounds;
+      if (asked.has('capture')) return;
+      for (const name of ['music.pak', 'glasshouse.pak', 'grand.pak', 'market.pak', 'winter.pak']) {
+        const pack = await load(name, false);
+        if (name.startsWith('music')) audio.addPack(pack.buffer); else game.give(pack);
+      }
+    } catch (e) { fail(e); }
+  })();
+</script>
+</body>
+</html>
